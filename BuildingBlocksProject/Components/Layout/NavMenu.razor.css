@@ -57,3 +57,7 @@
     align-items: center;
     gap: 3em;
 }
+
+.logoimg {
+    width: 7em;
+}
