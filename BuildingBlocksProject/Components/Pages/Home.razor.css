@@ -25,3 +25,36 @@
     gap: 0.5em;
     margin-top: 1em;
 }
+
+.featuredlistingGrid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2em;
+    justify-content: center;
+    align-items: center;
+    margin-left: 2em;
+    margin-right: 2em;
+}
+
+.featuredlistingheader {
+    font-weight:bold;
+    margin-top: 2em;
+    margin-bottom: 2em;
+}
+
+.property1, .property2, .property3, .property4 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: 0.1em solid black;
+    border-radius: 0.7em;
+    overflow: hidden;
+    gap: 0.5em;
+    padding-bottom: 1em;
+}
+
+.property1img, .property2img, .property3img, .property4img {
+    width:100%;
+    height: 20em;
+}
+
