@@ -1,0 +1,53 @@
+@page "/propertys"
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Microsoft.EntityFrameworkCore
+@using BuildingBlocksProject.Domain
+@using BuildingBlocksProject.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<BuildingBlocksProject.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="propertys/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.Property">
+    <PropertyColumn Property="property => property.Title" />
+    <PropertyColumn Property="property => property.Description" />
+    <PropertyColumn Property="property => property.Location" />
+    <PropertyColumn Property="property => property.Price" />
+    <PropertyColumn Property="property => property.PropertyType" />
+    <PropertyColumn Property="property => property.Rooms" />
+    <PropertyColumn Property="property => property.Bathrooms" />
+    <PropertyColumn Property="property => property.SizeSqft" />
+    <PropertyColumn Property="property => property.ImageLink" />
+    <PropertyColumn Property="property => property.ApprovalStatus" />
+    <PropertyColumn Property="property => property.ListingAvailable" />
+    <PropertyColumn Property="property => property.AgentId" />
+    <PropertyColumn Property="property => property.DateCreated" />
+    <PropertyColumn Property="property => property.DateUpdated" />
+    <PropertyColumn Property="property => property.CreatedBy" />
+    <PropertyColumn Property="property => property.UpdatedBy" />
+
+    <TemplateColumn Context="property">
+        <a href="@($"propertys/edit?id={property.Id}")">Edit</a> |
+        <a href="@($"propertys/details?id={property.Id}")">Details</a> |
+        <a href="@($"propertys/delete?id={property.Id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private ApplicationDbContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

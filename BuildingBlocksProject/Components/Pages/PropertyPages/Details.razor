@@ -1,0 +1,76 @@
+@page "/propertys/details"
+@using Microsoft.EntityFrameworkCore
+@using BuildingBlocksProject.Domain
+@inject IDbContextFactory<BuildingBlocksProject.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Property</h2>
+    <hr />
+    @if (property is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Title</dt>
+            <dd class="col-sm-10">@property.Title</dd>
+            <dt class="col-sm-2">Description</dt>
+            <dd class="col-sm-10">@property.Description</dd>
+            <dt class="col-sm-2">Location</dt>
+            <dd class="col-sm-10">@property.Location</dd>
+            <dt class="col-sm-2">Price</dt>
+            <dd class="col-sm-10">@property.Price</dd>
+            <dt class="col-sm-2">PropertyType</dt>
+            <dd class="col-sm-10">@property.PropertyType</dd>
+            <dt class="col-sm-2">Rooms</dt>
+            <dd class="col-sm-10">@property.Rooms</dd>
+            <dt class="col-sm-2">Bathrooms</dt>
+            <dd class="col-sm-10">@property.Bathrooms</dd>
+            <dt class="col-sm-2">SizeSqft</dt>
+            <dd class="col-sm-10">@property.SizeSqft</dd>
+            <dt class="col-sm-2">ImageLink</dt>
+            <dd class="col-sm-10">@property.ImageLink</dd>
+            <dt class="col-sm-2">ApprovalStatus</dt>
+            <dd class="col-sm-10">@property.ApprovalStatus</dd>
+            <dt class="col-sm-2">ListingAvailable</dt>
+            <dd class="col-sm-10">@property.ListingAvailable</dd>
+            <dt class="col-sm-2">AgentId</dt>
+            <dd class="col-sm-10">@property.AgentId</dd>
+            <dt class="col-sm-2">DateCreated</dt>
+            <dd class="col-sm-10">@property.DateCreated</dd>
+            <dt class="col-sm-2">DateUpdated</dt>
+            <dd class="col-sm-10">@property.DateUpdated</dd>
+            <dt class="col-sm-2">CreatedBy</dt>
+            <dd class="col-sm-10">@property.CreatedBy</dd>
+            <dt class="col-sm-2">UpdatedBy</dt>
+            <dd class="col-sm-10">@property.UpdatedBy</dd>
+        </dl>
+        <div>
+            <a href="@($"/propertys/edit?id={property.Id}")">Edit</a> |
+            <a href="@($"/propertys")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private Property? property;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        property = await context.Property.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (property is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+}

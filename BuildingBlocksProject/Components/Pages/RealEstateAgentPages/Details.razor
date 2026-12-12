@@ -1,0 +1,64 @@
+@page "/realestateagents/details"
+@using Microsoft.EntityFrameworkCore
+@using BuildingBlocksProject.Domain
+@inject IDbContextFactory<BuildingBlocksProject.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>RealEstateAgent</h2>
+    <hr />
+    @if (realestateagent is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Username</dt>
+            <dd class="col-sm-10">@realestateagent.Username</dd>
+            <dt class="col-sm-2">Email</dt>
+            <dd class="col-sm-10">@realestateagent.Email</dd>
+            <dt class="col-sm-2">Phone</dt>
+            <dd class="col-sm-10">@realestateagent.Phone</dd>
+            <dt class="col-sm-2">AccountStatus</dt>
+            <dd class="col-sm-10">@realestateagent.AccountStatus</dd>
+            <dt class="col-sm-2">LicenseNumber</dt>
+            <dd class="col-sm-10">@realestateagent.LicenseNumber</dd>
+            <dt class="col-sm-2">UserId</dt>
+            <dd class="col-sm-10">@realestateagent.UserId</dd>
+            <dt class="col-sm-2">DateCreated</dt>
+            <dd class="col-sm-10">@realestateagent.DateCreated</dd>
+            <dt class="col-sm-2">DateUpdated</dt>
+            <dd class="col-sm-10">@realestateagent.DateUpdated</dd>
+            <dt class="col-sm-2">CreatedBy</dt>
+            <dd class="col-sm-10">@realestateagent.CreatedBy</dd>
+            <dt class="col-sm-2">UpdatedBy</dt>
+            <dd class="col-sm-10">@realestateagent.UpdatedBy</dd>
+        </dl>
+        <div>
+            <a href="@($"/realestateagents/edit?id={realestateagent.Id}")">Edit</a> |
+            <a href="@($"/realestateagents")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private RealEstateAgent? realestateagent;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        realestateagent = await context.RealEstateAgent.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (realestateagent is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+}

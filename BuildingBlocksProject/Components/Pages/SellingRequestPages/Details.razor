@@ -1,0 +1,66 @@
+@page "/sellingrequests/details"
+@using Microsoft.EntityFrameworkCore
+@using BuildingBlocksProject.Domain
+@inject IDbContextFactory<BuildingBlocksProject.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>SellingRequest</h2>
+    <hr />
+    @if (sellingrequest is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">PropertyLocation</dt>
+            <dd class="col-sm-10">@sellingrequest.PropertyLocation</dd>
+            <dt class="col-sm-2">PropertyType</dt>
+            <dd class="col-sm-10">@sellingrequest.PropertyType</dd>
+            <dt class="col-sm-2">ListingPrice</dt>
+            <dd class="col-sm-10">@sellingrequest.ListingPrice</dd>
+            <dt class="col-sm-2">Description</dt>
+            <dd class="col-sm-10">@sellingrequest.Description</dd>
+            <dt class="col-sm-2">Status</dt>
+            <dd class="col-sm-10">@sellingrequest.Status</dd>
+            <dt class="col-sm-2">AgentId</dt>
+            <dd class="col-sm-10">@sellingrequest.AgentId</dd>
+            <dt class="col-sm-2">UserId</dt>
+            <dd class="col-sm-10">@sellingrequest.UserId</dd>
+            <dt class="col-sm-2">DateCreated</dt>
+            <dd class="col-sm-10">@sellingrequest.DateCreated</dd>
+            <dt class="col-sm-2">DateUpdated</dt>
+            <dd class="col-sm-10">@sellingrequest.DateUpdated</dd>
+            <dt class="col-sm-2">CreatedBy</dt>
+            <dd class="col-sm-10">@sellingrequest.CreatedBy</dd>
+            <dt class="col-sm-2">UpdatedBy</dt>
+            <dd class="col-sm-10">@sellingrequest.UpdatedBy</dd>
+        </dl>
+        <div>
+            <a href="@($"/sellingrequests/edit?id={sellingrequest.Id}")">Edit</a> |
+            <a href="@($"/sellingrequests")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private SellingRequest? sellingrequest;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        sellingrequest = await context.SellingRequest.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (sellingrequest is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+}

@@ -1,0 +1,129 @@
+@page "/historicalsales/edit"
+@rendermode InteractiveServer
+@using Microsoft.EntityFrameworkCore
+@using BuildingBlocksProject.Domain
+@inject IDbContextFactory<BuildingBlocksProject.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>HistoricalSale</h2>
+<hr />
+@if (HistoricalSale is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="HistoricalSale" OnValidSubmit="UpdateHistoricalSale" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert"/>
+                <input type="hidden" name="HistoricalSale.Id" value="@HistoricalSale.Id" />
+                <div class="mb-3">
+                    <label for="soldprice" class="form-label">SoldPrice:</label>
+                    <InputNumber id="soldprice" @bind-Value="HistoricalSale.SoldPrice" class="form-control" />
+                    <ValidationMessage For="() => HistoricalSale.SoldPrice" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="solddate" class="form-label">SoldDate:</label>
+                    <InputDate id="solddate" @bind-Value="HistoricalSale.SoldDate" class="form-control" />
+                    <ValidationMessage For="() => HistoricalSale.SoldDate" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="agentid" class="form-label">AgentId:</label>
+                    <InputNumber id="agentid" @bind-Value="HistoricalSale.AgentId" class="form-control" />
+                    <ValidationMessage For="() => HistoricalSale.AgentId" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="propertyid" class="form-label">PropertyId:</label>
+                    <InputNumber id="propertyid" @bind-Value="HistoricalSale.PropertyId" class="form-control" />
+                    <ValidationMessage For="() => HistoricalSale.PropertyId" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="datecreated" class="form-label">DateCreated:</label>
+                    <InputDate id="datecreated" @bind-Value="HistoricalSale.DateCreated" class="form-control" />
+                    <ValidationMessage For="() => HistoricalSale.DateCreated" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="dateupdated" class="form-label">DateUpdated:</label>
+                    <InputDate id="dateupdated" @bind-Value="HistoricalSale.DateUpdated" class="form-control" />
+                    <ValidationMessage For="() => HistoricalSale.DateUpdated" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="createdby" class="form-label">CreatedBy:</label>
+                    <InputText id="createdby" @bind-Value="HistoricalSale.CreatedBy" class="form-control" />
+                    <ValidationMessage For="() => HistoricalSale.CreatedBy" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="updatedby" class="form-label">UpdatedBy:</label>
+                    <InputText id="updatedby" @bind-Value="HistoricalSale.UpdatedBy" class="form-control" />
+                    <ValidationMessage For="() => HistoricalSale.UpdatedBy" class="text-danger" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/historicalsales">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    [SupplyParameterFromForm]
+    private HistoricalSale? HistoricalSale { get; set; }
+
+    [PersistentState]
+    public HistoricalSale? HistoricalSaleState { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        HistoricalSale ??= HistoricalSaleState ??= await context.HistoricalSale.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (HistoricalSale is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task UpdateHistoricalSale()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(HistoricalSale!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!HistoricalSaleExists(HistoricalSale!.Id))
+            {
+                NavigationManager.NotFound();
+                return;
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/historicalsales");
+    }
+
+    private bool HistoricalSaleExists(int id)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.HistoricalSale.Any(e => e.Id == id);
+    }
+}

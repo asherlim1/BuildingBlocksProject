@@ -1,0 +1,144 @@
+@page "/appointments/edit"
+@rendermode InteractiveServer
+@using Microsoft.EntityFrameworkCore
+@using BuildingBlocksProject.Domain
+@inject IDbContextFactory<BuildingBlocksProject.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>Appointment</h2>
+<hr />
+@if (Appointment is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="Appointment" OnValidSubmit="UpdateAppointment" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert"/>
+                <input type="hidden" name="Appointment.Id" value="@Appointment.Id" />
+                <div class="mb-3">
+                    <label for="viewingdate" class="form-label">ViewingDate:</label>
+                    <InputDate id="viewingdate" @bind-Value="Appointment.ViewingDate" class="form-control" />
+                    <ValidationMessage For="() => Appointment.ViewingDate" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="viewingtime" class="form-label">ViewingTime:</label>
+                    <InputDate Type="InputDateType.Time" id="viewingtime" @bind-Value="Appointment.ViewingTime" class="form-control" />
+                    <ValidationMessage For="() => Appointment.ViewingTime" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="viewingtype" class="form-label">ViewingType:</label>
+                    <InputText id="viewingtype" @bind-Value="Appointment.ViewingType" class="form-control" />
+                    <ValidationMessage For="() => Appointment.ViewingType" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="status" class="form-label">Status:</label>
+                    <InputText id="status" @bind-Value="Appointment.Status" class="form-control" />
+                    <ValidationMessage For="() => Appointment.Status" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="userid" class="form-label">UserId:</label>
+                    <InputText id="userid" @bind-Value="Appointment.UserId" class="form-control" />
+                    <ValidationMessage For="() => Appointment.UserId" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="agentid" class="form-label">AgentId:</label>
+                    <InputNumber id="agentid" @bind-Value="Appointment.AgentId" class="form-control" />
+                    <ValidationMessage For="() => Appointment.AgentId" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="propertyid" class="form-label">PropertyId:</label>
+                    <InputNumber id="propertyid" @bind-Value="Appointment.PropertyId" class="form-control" />
+                    <ValidationMessage For="() => Appointment.PropertyId" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="datecreated" class="form-label">DateCreated:</label>
+                    <InputDate id="datecreated" @bind-Value="Appointment.DateCreated" class="form-control" />
+                    <ValidationMessage For="() => Appointment.DateCreated" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="dateupdated" class="form-label">DateUpdated:</label>
+                    <InputDate id="dateupdated" @bind-Value="Appointment.DateUpdated" class="form-control" />
+                    <ValidationMessage For="() => Appointment.DateUpdated" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="createdby" class="form-label">CreatedBy:</label>
+                    <InputText id="createdby" @bind-Value="Appointment.CreatedBy" class="form-control" />
+                    <ValidationMessage For="() => Appointment.CreatedBy" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="updatedby" class="form-label">UpdatedBy:</label>
+                    <InputText id="updatedby" @bind-Value="Appointment.UpdatedBy" class="form-control" />
+                    <ValidationMessage For="() => Appointment.UpdatedBy" class="text-danger" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/appointments">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    [SupplyParameterFromForm]
+    private Appointment? Appointment { get; set; }
+
+    [PersistentState]
+    public Appointment? AppointmentState { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        Appointment ??= AppointmentState ??= await context.Appointment.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (Appointment is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task UpdateAppointment()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(Appointment!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!AppointmentExists(Appointment!.Id))
+            {
+                NavigationManager.NotFound();
+                return;
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/appointments");
+    }
+
+    private bool AppointmentExists(int id)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.Appointment.Any(e => e.Id == id);
+    }
+}

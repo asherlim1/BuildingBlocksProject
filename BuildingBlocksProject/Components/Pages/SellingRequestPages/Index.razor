@@ -1,0 +1,48 @@
+@page "/sellingrequests"
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Microsoft.EntityFrameworkCore
+@using BuildingBlocksProject.Domain
+@using BuildingBlocksProject.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<BuildingBlocksProject.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="sellingrequests/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.SellingRequest">
+    <PropertyColumn Property="sellingrequest => sellingrequest.PropertyLocation" />
+    <PropertyColumn Property="sellingrequest => sellingrequest.PropertyType" />
+    <PropertyColumn Property="sellingrequest => sellingrequest.ListingPrice" />
+    <PropertyColumn Property="sellingrequest => sellingrequest.Description" />
+    <PropertyColumn Property="sellingrequest => sellingrequest.Status" />
+    <PropertyColumn Property="sellingrequest => sellingrequest.AgentId" />
+    <PropertyColumn Property="sellingrequest => sellingrequest.UserId" />
+    <PropertyColumn Property="sellingrequest => sellingrequest.DateCreated" />
+    <PropertyColumn Property="sellingrequest => sellingrequest.DateUpdated" />
+    <PropertyColumn Property="sellingrequest => sellingrequest.CreatedBy" />
+    <PropertyColumn Property="sellingrequest => sellingrequest.UpdatedBy" />
+
+    <TemplateColumn Context="sellingrequest">
+        <a href="@($"sellingrequests/edit?id={sellingrequest.Id}")">Edit</a> |
+        <a href="@($"sellingrequests/details?id={sellingrequest.Id}")">Details</a> |
+        <a href="@($"sellingrequests/delete?id={sellingrequest.Id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private ApplicationDbContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

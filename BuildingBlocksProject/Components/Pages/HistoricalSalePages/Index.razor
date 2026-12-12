@@ -1,0 +1,45 @@
+@page "/historicalsales"
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Microsoft.EntityFrameworkCore
+@using BuildingBlocksProject.Domain
+@using BuildingBlocksProject.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<BuildingBlocksProject.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="historicalsales/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.HistoricalSale">
+    <PropertyColumn Property="historicalsale => historicalsale.SoldPrice" />
+    <PropertyColumn Property="historicalsale => historicalsale.SoldDate" />
+    <PropertyColumn Property="historicalsale => historicalsale.AgentId" />
+    <PropertyColumn Property="historicalsale => historicalsale.PropertyId" />
+    <PropertyColumn Property="historicalsale => historicalsale.DateCreated" />
+    <PropertyColumn Property="historicalsale => historicalsale.DateUpdated" />
+    <PropertyColumn Property="historicalsale => historicalsale.CreatedBy" />
+    <PropertyColumn Property="historicalsale => historicalsale.UpdatedBy" />
+
+    <TemplateColumn Context="historicalsale">
+        <a href="@($"historicalsales/edit?id={historicalsale.Id}")">Edit</a> |
+        <a href="@($"historicalsales/details?id={historicalsale.Id}")">Details</a> |
+        <a href="@($"historicalsales/delete?id={historicalsale.Id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private ApplicationDbContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

@@ -1,0 +1,47 @@
+@page "/realestateagents"
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Microsoft.EntityFrameworkCore
+@using BuildingBlocksProject.Domain
+@using BuildingBlocksProject.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<BuildingBlocksProject.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="realestateagents/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.RealEstateAgent">
+    <PropertyColumn Property="realestateagent => realestateagent.Username" />
+    <PropertyColumn Property="realestateagent => realestateagent.Email" />
+    <PropertyColumn Property="realestateagent => realestateagent.Phone" />
+    <PropertyColumn Property="realestateagent => realestateagent.AccountStatus" />
+    <PropertyColumn Property="realestateagent => realestateagent.LicenseNumber" />
+    <PropertyColumn Property="realestateagent => realestateagent.UserId" />
+    <PropertyColumn Property="realestateagent => realestateagent.DateCreated" />
+    <PropertyColumn Property="realestateagent => realestateagent.DateUpdated" />
+    <PropertyColumn Property="realestateagent => realestateagent.CreatedBy" />
+    <PropertyColumn Property="realestateagent => realestateagent.UpdatedBy" />
+
+    <TemplateColumn Context="realestateagent">
+        <a href="@($"realestateagents/edit?id={realestateagent.Id}")">Edit</a> |
+        <a href="@($"realestateagents/details?id={realestateagent.Id}")">Details</a> |
+        <a href="@($"realestateagents/delete?id={realestateagent.Id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private ApplicationDbContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

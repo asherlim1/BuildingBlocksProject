@@ -1,0 +1,48 @@
+@page "/appointments"
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Microsoft.EntityFrameworkCore
+@using BuildingBlocksProject.Domain
+@using BuildingBlocksProject.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<BuildingBlocksProject.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="appointments/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.Appointment">
+    <PropertyColumn Property="appointment => appointment.ViewingDate" />
+    <PropertyColumn Property="appointment => appointment.ViewingTime" />
+    <PropertyColumn Property="appointment => appointment.ViewingType" />
+    <PropertyColumn Property="appointment => appointment.Status" />
+    <PropertyColumn Property="appointment => appointment.UserId" />
+    <PropertyColumn Property="appointment => appointment.AgentId" />
+    <PropertyColumn Property="appointment => appointment.PropertyId" />
+    <PropertyColumn Property="appointment => appointment.DateCreated" />
+    <PropertyColumn Property="appointment => appointment.DateUpdated" />
+    <PropertyColumn Property="appointment => appointment.CreatedBy" />
+    <PropertyColumn Property="appointment => appointment.UpdatedBy" />
+
+    <TemplateColumn Context="appointment">
+        <a href="@($"appointments/edit?id={appointment.Id}")">Edit</a> |
+        <a href="@($"appointments/details?id={appointment.Id}")">Details</a> |
+        <a href="@($"appointments/delete?id={appointment.Id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private ApplicationDbContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}
