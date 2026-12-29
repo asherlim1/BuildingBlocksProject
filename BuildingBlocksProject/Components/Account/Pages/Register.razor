@@ -57,6 +57,14 @@
                 <label for="Input.ConfirmPassword">Confirm Password</label>
                 <ValidationMessage For="() => Input.ConfirmPassword" class="text-danger" />
             </div>
+            <div class="form-floating mb-3">
+                <InputSelect @bind-Value="Input.Role" id="Input.Role" class="form-select" aria-required="true">
+                    <option value="User">Regular Customer</option>
+                    <option value="Agent">Real Estate Agent</option>
+                </InputSelect>
+                <label for="Input.Role">Account Type</label>
+                <ValidationMessage For="() => Input.Role" class="text-danger" />
+            </div>
             <button type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
         </EditForm>
     </div>
@@ -98,6 +106,7 @@
 
         var result = await UserManager.CreateAsync(user, Input.Password);
 
+        var selectedRole = Input.Role == "Agent" ? "Agent" : "User";
     
 
         if (!result.Succeeded)
@@ -106,11 +115,11 @@
             return;
         }
 
-        if (!await RoleManager.RoleExistsAsync("User"))
+        if (!await RoleManager.RoleExistsAsync(selectedRole))
         {
-            await RoleManager.CreateAsync(new IdentityRole("User"));
+            await RoleManager.CreateAsync(new IdentityRole(selectedRole));
         }
-        await UserManager.AddToRoleAsync(user, "User");
+        await UserManager.AddToRoleAsync(user, selectedRole);
         await UserManager.AddClaimAsync(user, new System.Security.Claims.Claim("userId",
         user.Id));
 
@@ -185,5 +194,10 @@
         [Display(Name = "Confirm password")]
         [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
         public string ConfirmPassword { get; set; } = "";
+
+        [Required]
+        public string Role { get; set; } = "User";
     }
+
+
 }
