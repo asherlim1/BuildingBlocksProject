@@ -10,15 +10,14 @@
 
 <PageTitle>Index</PageTitle>
 
-<h1>Index</h1>
+<h1>Sell your property</h1>
 
-<p>
-    <a href="sellingrequests/create">Create New</a>
-</p>
+<Create />
 
 <QuickGrid Class="table" Items="context.SellingRequest">
     <PropertyColumn Property="sellingrequest => sellingrequest.PropertyLocation" />
     <PropertyColumn Property="sellingrequest => sellingrequest.PropertyType" />
+    <PropertyColumn Property="sellingrequest => sellingrequest.ImageLink" />
     <PropertyColumn Property="sellingrequest => sellingrequest.ListingPrice" />
     <PropertyColumn Property="sellingrequest => sellingrequest.Description" />
     <PropertyColumn Property="sellingrequest => sellingrequest.Status" />

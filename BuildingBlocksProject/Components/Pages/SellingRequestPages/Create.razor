@@ -4,73 +4,42 @@
 @using BuildingBlocksProject.Domain
 @inject IDbContextFactory<BuildingBlocksProject.Data.ApplicationDbContext> DbFactory
 @inject NavigationManager NavigationManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
 
 <PageTitle>Create</PageTitle>
 
-<h1>Create</h1>
-
-<h2>SellingRequest</h2>
+<h2>Selling request form</h2>
 <hr />
 <div class="row">
     <div class="col-md-4">
         <EditForm method="post" Model="SellingRequest" OnValidSubmit="AddSellingRequest" FormName="create" Enhance>
             <DataAnnotationsValidator />
-            <ValidationSummary class="text-danger" role="alert"/>
+            <ValidationSummary class="text-danger" role="alert" />
             <div class="mb-3">
-                <label for="propertylocation" class="form-label">PropertyLocation:</label> 
-                <InputText id="propertylocation" @bind-Value="SellingRequest.PropertyLocation" class="form-control" /> 
-                <ValidationMessage For="() => SellingRequest.PropertyLocation" class="text-danger" /> 
-            </div>        
+                <label for="propertylocation" class="form-label">PropertyLocation:</label>
+                <InputText id="propertylocation" @bind-Value="SellingRequest.PropertyLocation" class="form-control" />
+                <ValidationMessage For="() => SellingRequest.PropertyLocation" class="text-danger" />
+            </div>
             <div class="mb-3">
-                <label for="propertytype" class="form-label">PropertyType:</label> 
-                <InputText id="propertytype" @bind-Value="SellingRequest.PropertyType" class="form-control" /> 
-                <ValidationMessage For="() => SellingRequest.PropertyType" class="text-danger" /> 
-            </div>        
+                <label for="propertytype" class="form-label">PropertyType:</label>
+                <InputText id="propertytype" @bind-Value="SellingRequest.PropertyType" class="form-control" />
+                <ValidationMessage For="() => SellingRequest.PropertyType" class="text-danger" />
+            </div>
             <div class="mb-3">
-                <label for="listingprice" class="form-label">ListingPrice:</label> 
-                <InputNumber id="listingprice" @bind-Value="SellingRequest.ListingPrice" class="form-control" /> 
-                <ValidationMessage For="() => SellingRequest.ListingPrice" class="text-danger" /> 
-            </div>        
+                <label for="imagelink" class="form-label">ImageLink:</label>
+                <InputText id="imagelink" @bind-Value="SellingRequest.ImageLink" class="form-control" />
+                <ValidationMessage For="() => SellingRequest.ImageLink" class="text-danger" />
+            </div>
             <div class="mb-3">
-                <label for="description" class="form-label">Description:</label> 
-                <InputText id="description" @bind-Value="SellingRequest.Description" class="form-control" /> 
-                <ValidationMessage For="() => SellingRequest.Description" class="text-danger" /> 
-            </div>        
+                <label for="listingprice" class="form-label">ListingPrice:</label>
+                <InputNumber id="listingprice" @bind-Value="SellingRequest.ListingPrice" class="form-control" />
+                <ValidationMessage For="() => SellingRequest.ListingPrice" class="text-danger" />
+            </div>
             <div class="mb-3">
-                <label for="status" class="form-label">Status:</label> 
-                <InputText id="status" @bind-Value="SellingRequest.Status" class="form-control" /> 
-                <ValidationMessage For="() => SellingRequest.Status" class="text-danger" /> 
-            </div>        
-            <div class="mb-3">
-                <label for="agentid" class="form-label">AgentId:</label> 
-                <InputNumber id="agentid" @bind-Value="SellingRequest.AgentId" class="form-control" /> 
-                <ValidationMessage For="() => SellingRequest.AgentId" class="text-danger" /> 
-            </div>        
-            <div class="mb-3">
-                <label for="userid" class="form-label">UserId:</label> 
-                <InputText id="userid" @bind-Value="SellingRequest.UserId" class="form-control" /> 
-                <ValidationMessage For="() => SellingRequest.UserId" class="text-danger" /> 
-            </div>        
-            <div class="mb-3">
-                <label for="datecreated" class="form-label">DateCreated:</label> 
-                <InputDate id="datecreated" @bind-Value="SellingRequest.DateCreated" class="form-control" /> 
-                <ValidationMessage For="() => SellingRequest.DateCreated" class="text-danger" /> 
-            </div>        
-            <div class="mb-3">
-                <label for="dateupdated" class="form-label">DateUpdated:</label> 
-                <InputDate id="dateupdated" @bind-Value="SellingRequest.DateUpdated" class="form-control" /> 
-                <ValidationMessage For="() => SellingRequest.DateUpdated" class="text-danger" /> 
-            </div>        
-            <div class="mb-3">
-                <label for="createdby" class="form-label">CreatedBy:</label> 
-                <InputText id="createdby" @bind-Value="SellingRequest.CreatedBy" class="form-control" /> 
-                <ValidationMessage For="() => SellingRequest.CreatedBy" class="text-danger" /> 
-            </div>        
-            <div class="mb-3">
-                <label for="updatedby" class="form-label">UpdatedBy:</label> 
-                <InputText id="updatedby" @bind-Value="SellingRequest.UpdatedBy" class="form-control" /> 
-                <ValidationMessage For="() => SellingRequest.UpdatedBy" class="text-danger" /> 
-            </div>        
+                <label for="description" class="form-label">Description:</label>
+                <InputText id="description" @bind-Value="SellingRequest.Description" class="form-control" />
+                <ValidationMessage For="() => SellingRequest.Description" class="text-danger" />
+            </div>
             <button type="submit" class="btn btn-primary">Create</button>
         </EditForm>
     </div>
@@ -84,14 +53,29 @@
     [SupplyParameterFromForm]
     private SellingRequest SellingRequest { get; set; } = default!;
 
-    protected override void OnInitialized() => SellingRequest ??= new();
+    private string userId = string.Empty;
 
-    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    protected override async Task OnInitializedAsync()
+    {
+        SellingRequest ??= new();
+
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        userId = user.FindFirst("userId")?.Value ?? user.Identity?.Name ?? "System";
+    }
+
     private async Task AddSellingRequest()
     {
+        SellingRequest.Status = "Pending";
+        SellingRequest.UserId = userId;
+        SellingRequest.DateCreated = DateTime.Now;
+        SellingRequest.DateUpdated = DateTime.Now;
+        SellingRequest.CreatedBy = userId;
+        SellingRequest.UpdatedBy = userId;
+
         using var context = DbFactory.CreateDbContext();
         context.SellingRequest.Add(SellingRequest);
         await context.SaveChangesAsync();
-        NavigationManager.NavigateTo("/sellingrequests");
+        NavigationManager.NavigateTo("/sellingrequests", forceLoad: true);
     }
 }
