@@ -34,6 +34,11 @@ else
                     <ValidationMessage For="() => SellingRequest.PropertyType" class="text-danger" />
                 </div>
                 <div class="mb-3">
+                    <label for="imagelink" class="form-label">ImageLink:</label>
+                    <InputText id="imagelink" @bind-Value="SellingRequest.ImageLink" class="form-control" />
+                    <ValidationMessage For="() => SellingRequest.ImageLink" class="text-danger" />
+                </div>
+                <div class="mb-3">
                     <label for="listingprice" class="form-label">ListingPrice:</label>
                     <InputNumber id="listingprice" @bind-Value="SellingRequest.ListingPrice" class="form-control" />
                     <ValidationMessage For="() => SellingRequest.ListingPrice" class="text-danger" />

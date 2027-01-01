@@ -304,6 +304,9 @@ namespace BuildingBlocksProject.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ImageLink")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<decimal>("ListingPrice")
                         .HasColumnType("decimal(18,2)");
 
