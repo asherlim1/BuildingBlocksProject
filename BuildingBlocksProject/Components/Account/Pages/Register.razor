@@ -35,7 +35,7 @@
                         <label for="Input.Email">Email</label>
                         <ValidationMessage For="() => Input.Email" class="text-danger" />
                     </div>
-            
+
                     <div class="form-floating mb-3">
                         <InputText @bind-Value="Input.FirstName" class="form-control"
                                    autocomplete="firstname" aria-required="true" placeholder="e.g. John" />
@@ -61,6 +61,7 @@
                     </div>
                     <div class="form-floating mb-3">
                         <InputSelect @bind-Value="Input.Role" id="Input.Role" class="form-select" aria-required="true">
+                            <option value="">Select Account Type</option>
                             <option value="User">Regular Customer</option>
                             <option value="Agent">Real Estate Agent</option>
                         </InputSelect>
@@ -108,8 +109,7 @@
 
         var result = await UserManager.CreateAsync(user, Input.Password);
 
-        var selectedRole = Input.Role == "Agent" ? "Agent" : "User";
-    
+        var selectedRole = Input.Role;
 
         if (!result.Succeeded)
         {
@@ -198,7 +198,8 @@
         public string ConfirmPassword { get; set; } = "";
 
         [Required]
-        public string Role { get; set; } = "User";
+        [RegularExpression("^(User|Agent)$")]
+        public string Role { get; set; } = "";
     }
 
 
